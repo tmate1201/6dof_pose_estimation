@@ -66,6 +66,15 @@
     <ClCompile Include="src\pose\CubePose.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\pose\CubeSatModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\pose\CubeSatPipeline.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\pose\CubeSatPose.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\pose\FaceId.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -105,6 +114,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\pose\CubePose.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\pose\CubeSatModel.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\pose\CubeSatPipeline.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\pose\CubeSatPose.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\pose\FaceId.hpp">

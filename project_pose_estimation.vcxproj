@@ -140,6 +140,9 @@
     <ClCompile Include="src\features\Harris.cpp" />
     <ClCompile Include="src\features\ShiTomasi.cpp" />
     <ClCompile Include="src\pose\CubePose.cpp" />
+    <ClCompile Include="src\pose\CubeSatModel.cpp" />
+    <ClCompile Include="src\pose\CubeSatPipeline.cpp" />
+    <ClCompile Include="src\pose\CubeSatPose.cpp" />
     <ClCompile Include="src\pose\FaceId.cpp" />
     <ClCompile Include="src\report\ReportFigures.cpp" />
     <ClCompile Include="src\reconstruction\Triangulation.cpp" />
@@ -155,6 +158,9 @@
     <ClInclude Include="src\features\Harris.hpp" />
     <ClInclude Include="src\features\ShiTomasi.hpp" />
     <ClInclude Include="src\pose\CubePose.hpp" />
+    <ClInclude Include="src\pose\CubeSatModel.hpp" />
+    <ClInclude Include="src\pose\CubeSatPipeline.hpp" />
+    <ClInclude Include="src\pose\CubeSatPose.hpp" />
     <ClInclude Include="src\pose\FaceId.hpp" />
     <ClInclude Include="src\report\ReportFigures.hpp" />
     <ClInclude Include="src\reconstruction\Triangulation.hpp" />

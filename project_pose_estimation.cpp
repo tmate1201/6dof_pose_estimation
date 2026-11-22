@@ -29,6 +29,7 @@
 #include "PlaneFit.hpp"
 #include "PlaneFitTest.hpp"
 #include "src/pose/CubePose.hpp"
+#include "src/pose/CubeSatPipeline.hpp"
 
 namespace {
 
@@ -166,7 +167,11 @@ int main(int argc, char** argv) {
         //pe::report::writeTriangulationReport("data", "results/report");
         //pe::report::writePlaneFittingReport("data", "results/report");
         //pe::report::writePoseEstimationReport("data", "results/report");
-        pe::report::writeFaceIdReport("data", "results/report");
+        //pe::report::writeFaceIdReport("data", "results/report");
+
+        // CubeSat: steps 1-9 for data/left_NNN.png + right_NNN.png, NNN = 7..11 (see src/pose/CubeSatPipeline.hpp).
+        // Needs data/DTU_CubeSat.STL; writes results/cubesat/left_NNN_pose.png + .json and cubesat_summary.txt
+        pe::runCubeSat("data", "results/cubesat", 7, 11);
 
         //std::vector<std::string> args(argv + 1, argv + argc);
         //const bool show = std::find(args.begin(), args.end(), "--no-show") == args.end();
