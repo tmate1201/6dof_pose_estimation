@@ -1,16 +1,13 @@
 #pragma once
 #include <opencv2/opencv.hpp>
-// Data passed between pipeline steps. Images themselves are cv::Mat.
 
 namespace pe {
 
-    // Step 1 output: one detected corner
     struct Corner {
         int x = 0, y = 0;        // pixel position in the left image
         double score = 0;        // Shi-Tomasi score (min eigenvalue)
     };
 
-    // Step 2 output: one left-right correspondence on the same image row
     struct StereoMatch {
         int xL = 0, y = 0;       // corner in the left image
         double xR = 0;           // sub-pixel position in the right image
@@ -19,7 +16,6 @@ namespace pe {
         double secondBest = 0;   // best score of the competing peak
     };
 
-    // Why corners were dropped in Step 2 (for tuning and the report)
     struct MatchStats {
         int corners = 0;
         int noPeak = 0;          // no valid candidate / peak on the edge of the range
@@ -50,7 +46,8 @@ namespace pe {
     struct Orientation {
         cv::Matx33d R;                // model -> camera
         cv::Vec3d t;                  // centre (shifted only in the 2-face case)
-        double best = 0, second = 0;  // correlation scores
+        double best = 0;
+        double second = 0;            
         int visible = 0;              // stickers used
         bool valid = false;
     };

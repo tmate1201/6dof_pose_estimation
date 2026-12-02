@@ -1,12 +1,9 @@
 #pragma once
-// Every tunable number of the pipeline in one place.
-// Add a new struct here for each new step (triangulation, plane fitting, ...).
 #include <string>
 #include <vector>
 
 namespace pe {
 
-    // Step 1 - Shi-Tomasi corners
     struct CornerParams {
         int window = 5;          // integration window (block size) for the structure tensor
         double quality = 0.01;   // keep scores above quality * max score
@@ -15,7 +12,6 @@ namespace pe {
         double harrisK = 0.05;   // Harris only: k in R = det(M) - k * tr(M)^2
     };
 
-    // Step 2 - stereo matching along epipolar lines
     struct StereoParams {
         int half = 7;            // patch half size -> (2*half+1)^2 patch
         int dMin = 20;           // disparity search range (px)
@@ -26,7 +22,6 @@ namespace pe {
         double lrTol = 1.0;      // allowed left-right disagreement (px)
     };
 
-    // Step 3 - camera (ASSUMED values: read the real ones from the RealSense)
     struct CameraParams {
         double fx = 650.47, fy = 650.47;   // focal length (px)
         double cx = 655.07, cy = 401.28;   // principal point (px), 1280x800
@@ -41,7 +36,6 @@ namespace pe {
         int maxFaces = 3;
     };
 
-    // Step 6 - cube pose from the faces
     struct PoseParams {
         double edge = 57.0;          // cube edge a (mm)
         int lmIterations = 30;

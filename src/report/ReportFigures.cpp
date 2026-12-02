@@ -19,9 +19,9 @@
 #include "../features/ShiTomasi.hpp"
 #include "../stereo/StereoMatcher.hpp"
 #include "../reconstruction/Triangulation.hpp"
-#include "../../Object_isolation.hpp"   // dbScan
-#include "../../PlaneFit.hpp"           // fitFaces
-#include "../pose/CubePose.hpp"         // step 6
+#include "../../Object_isolation.hpp" 
+#include "../../PlaneFit.hpp"  
+#include "../pose/CubePose.hpp"       
 
 namespace pe::report {
 namespace {
@@ -68,7 +68,6 @@ namespace {
     }
 
     // Percentile with linear interpolation between the two neighbouring ranks
-    // (same definition as NumPy's default).
     double percentile(std::vector<double> v, double p) {
         const double pos = p / 100.0 * (v.size() - 1);
         const size_t lo = static_cast<size_t>(std::floor(pos));
@@ -1479,6 +1478,6 @@ int writeFaceIdReport(const std::string& dataDir, const std::string& outDir) {
     std::ofstream(outDir + "/face_id_values.txt") << o2.str();
     std::cout << "Face identification report written to " << outDir << "/\n";
     return 0;
-}
+    }
 
 }  // namespace pe::report

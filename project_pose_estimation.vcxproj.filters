@@ -9,10 +9,6 @@
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
     <Filter Include="Source Files\features">
       <UniqueIdentifier>{B83F3B49-5551-508D-AB5E-B2644C2A1C87}</UniqueIdentifier>
     </Filter>
@@ -28,8 +24,26 @@
     <Filter Include="Header Files\features">
       <UniqueIdentifier>{C9B6B4B1-DDD7-589E-BC5E-8A66758716D9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\cubesat">
+      <UniqueIdentifier>{96402810-b5e6-4377-a3a5-64e9c7afd26e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files\stereo">
       <UniqueIdentifier>{36FEAAB9-0ECE-5B93-BE19-1C4DEEDA04EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\faceid">
+      <UniqueIdentifier>{035c476f-90e3-47b0-85d9-7a462ad8e736}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\planefit">
+      <UniqueIdentifier>{4f7a81fd-4e16-4dc8-b61a-efbf864b1602}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\cubesat">
+      <UniqueIdentifier>{bdfa8a01-ffb7-4e15-ac94-f45eb343d830}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\faceid">
+      <UniqueIdentifier>{c1c12429-8c7c-46cf-acf7-e257a6ebd30a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\planefit">
+      <UniqueIdentifier>{411507a4-c35c-4f25-a2c4-da469ed95b81}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -51,32 +65,29 @@
     <ClCompile Include="src\stereo\StereoMatcher.cpp">
       <Filter>Source Files\stereo</Filter>
     </ClCompile>
-    <ClCompile Include="src\reconstruction\Triangulation.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Object_isolation.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="PlaneFit.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="PlaneFitTest.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\pose\CubePose.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\pose\CubeSatModel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\pose\CubeSatPipeline.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\cubesat</Filter>
     </ClCompile>
     <ClCompile Include="src\pose\CubeSatPose.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\cubesat</Filter>
+    </ClCompile>
+    <ClCompile Include="src\pose\CubeSatPipeline.cpp">
+      <Filter>Source Files\cubesat</Filter>
+    </ClCompile>
+    <ClCompile Include="src\pose\CubePose.cpp">
+      <Filter>Source Files\faceid</Filter>
     </ClCompile>
     <ClCompile Include="src\pose\FaceId.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\faceid</Filter>
+    </ClCompile>
+    <ClCompile Include="PlaneFit.cpp">
+      <Filter>Source Files\planefit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\reconstruction\Triangulation.cpp">
+      <Filter>Source Files\stereo</Filter>
+    </ClCompile>
+    <ClCompile Include="Object_isolation.cpp">
+      <Filter>Source Files\planefit</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -101,32 +112,29 @@
     <ClInclude Include="src\stereo\StereoMatcher.hpp">
       <Filter>Header Files\stereo</Filter>
     </ClInclude>
-    <ClInclude Include="src\reconstruction\Triangulation.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Object_isolation.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="PlaneFit.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="PlaneFitTest.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\pose\CubePose.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\pose\CubeSatModel.hpp">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\cubesat</Filter>
     </ClInclude>
     <ClInclude Include="src\pose\CubeSatPipeline.hpp">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\cubesat</Filter>
     </ClInclude>
     <ClInclude Include="src\pose\CubeSatPose.hpp">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\cubesat</Filter>
     </ClInclude>
     <ClInclude Include="src\pose\FaceId.hpp">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\faceid</Filter>
+    </ClInclude>
+    <ClInclude Include="Object_isolation.hpp">
+      <Filter>Header Files\planefit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\pose\CubePose.hpp">
+      <Filter>Header Files\faceid</Filter>
+    </ClInclude>
+    <ClInclude Include="PlaneFit.hpp">
+      <Filter>Header Files\planefit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\reconstruction\Triangulation.hpp">
+      <Filter>Header Files\stereo</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
