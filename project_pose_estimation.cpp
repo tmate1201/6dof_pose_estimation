@@ -1,9 +1,3 @@
-// project_pose_estimation.cpp : pipeline driver.
-// The algorithms live in src/ (written by hand); this file loads the images,
-// runs the steps in order and shows/saves the results with OpenCV.
-//
-// Usage:  project_pose_estimation.exe [left.png right.png] [--no-show]
-//         (default: data/cube_L.png data/cube_R.png, relative to the working directory)
 
 #include <algorithm>
 #include <chrono>
@@ -22,12 +16,13 @@
 
 #include "src/report/ReportFigures.hpp"
 #include "src/config/Config.hpp"
+#include "src/features/Filters.hpp"
 #include "src/features/ShiTomasi.hpp"
 #include "src/features/Harris.hpp"
 #include "src/stereo/StereoMatcher.hpp"
-#include "Object_isolation.hpp"
-#include "PlaneFit.hpp"
-#include "PlaneFitTest.hpp"
+#include "src/reconstruction/Object_isolation.hpp"
+#include "src/reconstruction/PlaneFit.hpp"
+#include "src/pose/CubePose.hpp"
 
 namespace {
 
@@ -39,7 +34,7 @@ namespace {
         return img;
     }
 
-    // |img| scaled so the 99.5th percentile becomes 255 (Python: norm_image)
+    // |img| scaled so the 99.5th percentile becomes 255
     cv::Mat normImage(const cv::Mat& img) {
         cv::Mat a = cv::abs(img);
         std::vector<double> v(a.begin<double>(), a.end<double>());
@@ -136,86 +131,27 @@ namespace {
         cv::imshow("windowName", img);
         cv::waitKey(0);
     }
-    // Same 
-    /*void saveMatchesCsv(const std::string& path, const std::vector<pe::StereoMatch>& matches) {
-        std::ofstream f(path);
-        f << "xL,y,xR,disparity,zncc,second_best\n" << std::fixed << std::setprecision(3);
-        for (const auto& m : matches)
-            f << double(m.xL) << ',' << double(m.y) << ',' << m.xR << ',' << m.disparity << ','
-              << m.zncc << ',' << m.secondBest << '\n';
-    }*/
-
-    // Run f, print how long it took
-    template <typename F>
-    auto timed(const char* name, F&& f) {
-        const auto t0 = std::chrono::steady_clock::now();
-        auto result = f();
-        const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        std::cout << "  " << name << ": " << ms << " ms\n";
-        return result;
-    }
-
-}  // namespace
+} 
 
 int main(int argc, char** argv) {
     try {
-        return pe::report::writePlaneFittingReport("data", "results/report");
-        std::vector<std::string> args(argv + 1, argv + argc);
-        const bool show = std::find(args.begin(), args.end(), "--no-show") == args.end();
-        args.erase(std::remove(args.begin(), args.end(), "--no-show"), args.end());
-        const std::string leftPath = args.size() >= 2 ? args[0] : "data/left_001.png";
-        const std::string rightPath = args.size() >= 2 ? args[1] : "data/right_001.png";
-        const std::string outDir = "results";
-        std::filesystem::create_directories(outDir);
+        pe::Config cfg;
 
-        pe::Config cfg;   // all parameters, see src/config/Config.hpp
+        std::vector<std::string> pictures = { "031.png", "032.png", "033.png", "034.png", "035.png" };
 
-        // ---- input ----
-        const cv::Mat left = loadGray(leftPath);
-        const cv::Mat right = loadGray(rightPath);
-        std::cout << "Images: " << left.cols << " x " << left.rows << "\n";
-
-        // ---- Step 1: Shi-Tomasi corners in the left image ----
-        cv::Mat score;
-        const int border = cfg.stereo.half + 1;   // Step 2 needs a full patch around each corner
-        const auto corners = timed("Step 1 corners", [&] {
-            return pe::detectCorners(left, cfg.corners, border, &score);
-        });
-
-        std::cout << "Step 1: " << corners.size() << " corners\n";
-        const cv::Mat scoreImg = normImage(score);
-        const cv::Mat cornerImg = drawCorners(left, corners);
-        cv::imwrite(outDir + "/step1_score.png", scoreImg);
-        cv::imwrite(outDir + "/step1_corners.png", cornerImg);
-
-        // ---- Step 2: stereo matching ----
-        pe::MatchStats st;
-        const auto matches = timed("Step 2 matching", [&] {
-            return pe::matchCorners(left, right, corners, cfg.stereo, &st);
-        });
-        std::cout << "Step 2: " << st.matched << " of " << st.corners << " corners matched\n"
-                  << "  rejected: " << st.noPeak << " no valid peak, " << st.lowScore << " low ZNCC, "
-                  << st.ambiguous << " ambiguous, " << st.failedLR << " failed left-right check\n";
-        const cv::Mat matchImg = drawMatches(left, right, matches, cfg.stereo);
-        //saveMatchesCsv(outDir + "/matches.csv", matches);
-        cv::imwrite(outDir + "/step2_matches.png", matchImg);
-
-        // ---- Step 3 onwards: triangulation, cube segmentation, planes, pose ----
-        // (next modules: src/reconstruction, src/geometry, ...)
-        std::vector<cv::Point3d> cluster = pe::dbScan(matches, cfg.camera, 25, 4);
-        std::vector<pe::Plane> faces = pe::fitFaces(cluster, cfg.planes);
-
-        std::cout << "FACES: " << faces.size() << std::endl;
-
-        showFaces(left, faces, cluster, cfg.camera);
-
-        std::cout << "Results written to " << outDir << "/\n";
-        if (show) {
-            cv::imshow("Step 1 - score", scoreImg);
-            cv::imshow("Step 1 - corners", cornerImg);
-            cv::imshow("Step 2 - matches", matchImg);
-            cv::waitKey(0);   // any key closes the windows
+        for (std::string& picture : pictures) {
+            pe::report::writeFaceIdReport("data", "results/report", cfg,picture);
         }
+
+        //cfg.planes.iterations = 500;
+        //cfg.dbscan.minDist = 25;
+        
+        //pe::report::writeFeatureDetectionReport("data", "results/report");
+        //pe::report::writeStereoCorrespondenceReport("data", "results/report");
+        //pe::report::writeTriangulationReport("data", "results/report");
+        //pe::report::writePlaneFittingReport("data", "results/report");
+        //pe::report::writePoseEstimationReport("data", "results/report");
+
         return 0;
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";

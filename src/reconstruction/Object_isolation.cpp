@@ -11,7 +11,7 @@ namespace pe {
 		return neighbors;
 	}
 
-	std::vector<cv::Point3d> dbScan(const std::vector<pe::StereoMatch>& matches, CameraParams& cam, double eps, int minPts) {
+	std::vector<cv::Point3d> dbScan(const std::vector<pe::StereoMatch>& matches, const CameraParams& cam, const DbScanParams& dbscan) {
 		const int UNASSIGNED = -2, NOISE = -1;
 		int clusters = 0;
 		std::vector<cv::Point3d> points;
@@ -31,8 +31,8 @@ namespace pe {
 			if (visited[i]) continue;
 			visited[i] = true;
 
-			std::vector<int> neighbors = rangeQuery(points, i, eps);
-			if (neighbors.size() < minPts)
+			std::vector<int> neighbors = rangeQuery(points, i, dbscan.minDist);
+			if (neighbors.size() < dbscan.minPts)
 			{
 				label[i] = NOISE;
 				continue;
@@ -49,8 +49,8 @@ namespace pe {
 				visited[j] = true;
 				label[j] = c;
 
-				std::vector<int> jNeighbors = rangeQuery(points, j, eps);
-				if (jNeighbors.size() >= minPts)   // j is a core point too: keep expanding
+				std::vector<int> jNeighbors = rangeQuery(points, j, dbscan.minDist);
+				if (jNeighbors.size() >= dbscan.minPts)   // j is a core point too: keep expanding
 					seeds.insert(seeds.end(), jNeighbors.begin(), jNeighbors.end());
 			}
 		}

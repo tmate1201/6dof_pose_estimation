@@ -2,8 +2,8 @@
 #include <opencv2/opencv.hpp>
 #include <random>
 #include <numeric>
-#include "src/core/Types.hpp"
-#include "src/config/Config.hpp"
+#include "../core/Types.hpp"
+#include "../config/Config.hpp"
 
 namespace pe {
 
