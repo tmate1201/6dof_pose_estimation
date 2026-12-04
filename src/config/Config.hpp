@@ -69,42 +69,4 @@ namespace pe {
         double plateauTol = 0.02;     // 2-face shift: scores within this of the best count as equally good
     };
 
-    // CubeSat pipeline (src/pose/CubeSatPipeline): one stage of the coarse-to-fine edge refinement
-    struct PyramidStage {
-        double sigma;                    // sigma of the gradient filter (px)
-        int rangePx;                     // search range along the edge normal (px)
-        int maxIter;                     // LM iterations at most
-    };
-
-    // CubeSat pipeline (src/pose/CubeSatPipeline)
-    struct CubeSatParams {
-        std::string stlPath = "data/DTU_CubeSat.STL";
-
-        // Steps 1-4 run the same code as for the Rubik's cube; only these numbers differ
-        int maxCorners = 2500;
-        int dMax = 480;                  // px, the satellite stands closer than the cube did
-        double dbEps = 25.0;             // mm (sparse points on metal plates)
-        int dbMinPts = 4;
-        double regionRadius = 145.0;     // mm, half diagonal + half face: points this close to the cluster centre are kept
-        double planeThreshold = 2.0;     // mm
-        int planeMinInliers = 8;         // (Python: 6) with 6, fitFaces accepts a weak 7-point third plate on pair 069 and the pose fails
-
-        // Step 5 - 24 orientation hypotheses
-        double freeShiftRange = 20.0;    // mm, only 2 plates: slide along the unseen axis, the edges decide
-        double freeShiftStep = 2.0;
-
-        // Step 6 - ranking
-        int topK = 6;                    // hypotheses refined on the image edges
-        double minInBox = 0.75;          // share of the points that must lie inside the box
-        std::vector<PyramidStage> pyramid = { {6.0, 24, 20}, {3.5, 14, 20}, {2.0, 8, 20} };
-        std::vector<int> fineSchedule = { 3, 2 };   // search range (px) on the sharp images
-        int fineIter = 8;                // step 6: sharp images, short
-
-        // Step 7 - final refinement of the winner
-        int finalIter = 30;              // sharp images, until convergence
-
-        // Step 8 - uncertainty
-        double covBlockMm = 20.0;        // block size of the cluster-robust covariance
-    };
-
-}  // namespace pe
+}

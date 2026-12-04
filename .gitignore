@@ -362,6 +362,4 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-results/report/
-results/report_old/
-results/cubesat/
+results/

@@ -1,35 +1,12 @@
 #include "ReportFigures.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
-#include <map>
-#include <sstream>
-#include <vector>
-
-#include <opencv2/core.hpp>
-#include <opencv2/imgcodecs.hpp>
-#include <opencv2/imgproc.hpp>
-
-#include "../config/Config.hpp"
-#include "../features/Harris.hpp"
-#include "../features/ShiTomasi.hpp"
-#include "../stereo/StereoMatcher.hpp"
-#include "../reconstruction/Triangulation.hpp"
-#include "../../Object_isolation.hpp" 
-#include "../../PlaneFit.hpp"  
-#include "../pose/CubePose.hpp"       
-
 namespace pe::report {
 namespace {
 
     // ---------------------------------------------------------------- settings
     // Image pair used for the report (in dataDir)
-    const std::string kLeftFile = "left_035.png";
-    const std::string kRightFile = "right_035.png";
+    const std::string kLeftFile = "left_015.png";
+    const std::string kRightFile = "right_015.png";
 
     // Crop used for all cropped figures (left image): x 420..1099, y 230..679
     const cv::Rect kCrop(420, 230, 680, 450);
@@ -907,7 +884,7 @@ int writePoseEstimationReport(const std::string& dataDir, const std::string& out
     Config cfg{};
     const CameraParams& cam = cfg.camera;
     const PoseParams& pp = cfg.pose;
-
+    
     // ---- Steps 1-5 as in main()
     const std::vector<Corner> corners = detectCorners(left, cfg.corners, cfg.stereo.half + 1);
     const std::vector<StereoMatch> ms = matchCorners(left, right, corners, cfg.stereo);
@@ -1303,19 +1280,22 @@ namespace {
 
 }  // namespace
 
-int writeFaceIdReport(const std::string& dataDir, const std::string& outDir) {
-    const cv::Mat left = loadGray(dataDir + "/" + kLeftFile);
-    const cv::Mat right = loadGray(dataDir + "/" + kRightFile);
+int writeFaceIdReport(const std::string& dataDir, const std::string& outDir, const Config& cfg, const std::string& picture) {
+    const cv::Mat left = loadGray(dataDir + "/left_" + picture);
+    const cv::Mat right = loadGray(dataDir + "/right_" + picture);
     if (left.empty() || right.empty()) {
         std::cerr << "writeFaceIdReport: cannot read images in " << dataDir << "\n";
         return 1;
     }
     std::filesystem::create_directories(outDir);
 
-    Config cfg{};
+    
     const CameraParams& cam = cfg.camera;
     FaceIdParams fp;
     fp.modelPath = dataDir + "/rubik_model.json";
+
+    //cfg.planes.iterations = 500;
+    //cfg.dbscan.minDist = 25;
 
     // ---- Steps 1-6 as in main()
     const std::vector<Corner> corners = detectCorners(left, cfg.corners, cfg.stereo.half + 1);
@@ -1425,7 +1405,8 @@ int writeFaceIdReport(const std::string& dataDir, const std::string& outDir) {
     std::ostringstream lab;
     lab << std::fixed << std::setprecision(2) << "Best rotation: score " << o.best << " (second " << o.second << ")";
     label(img, lab.str());
-    cv::imwrite(outDir + "/rubik_face_id.png", img);
+    //cv::imwrite(outDir + "/rubik_face_id.png", img);
+    cv::imwrite(outDir + "/rubik_face_id_" + picture, img);
 
     // ---- values
     std::vector<double> sorted = scores;
