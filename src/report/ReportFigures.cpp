@@ -847,6 +847,23 @@ namespace {
         return {r, s};
     }
 
+    // Crop of a fixed size (px, before scaling), centred on the projected points and moved
+    // back inside the image if needed, so every figure made with it has the same size.
+    Zoom zoomFixed(const std::vector<cv::Point3d>& pts, const CameraParams& cam, const cv::Size& img,
+                   const cv::Size& size, double s) {
+        double x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const cv::Point3d& P : pts) {
+            const cv::Point2d p = project(P, cam);
+            x0 = std::min(x0, p.x); y0 = std::min(y0, p.y); x1 = std::max(x1, p.x); y1 = std::max(y1, p.y);
+        }
+        const int w = std::min(size.width, img.width), h = std::min(size.height, img.height);
+        int x = cvRound((x0 + x1) / 2.0) - w / 2;
+        int y = cvRound((y0 + y1) / 2.0) - h / 2;
+        x = std::clamp(x, 0, img.width - w);
+        y = std::clamp(y, 0, img.height - h);
+        return {cv::Rect(x, y, w, h), s};
+    }
+
     cv::Mat zoomedBackground(const cv::Mat& gray, const Zoom& z) {
         cv::Mat big;
         cv::resize(toBgr(gray)(z.roi), big, cv::Size(), z.s, z.s, cv::INTER_CUBIC);
@@ -1338,7 +1355,7 @@ int writeFaceIdReport(const std::string& dataDir, const std::string& outDir, con
     // ---- figure: 3D points by face, fitted cube, model stickers in their colours, model axes
     std::vector<cv::Point3d> all;
     for (const StereoMatch& m : ms) all.push_back(triangulate(m, cam));
-    const Zoom z = zoomAround(cube, cam, left.size(), 90, 1.25);
+    const Zoom z = zoomFixed(cube, cam, left.size(), {440, 470}, 1.25);   // same size for every pair
     cv::Mat img = zoomedBackground(left, z);
     const cv::Rect frame(0, 0, img.cols, img.rows);
 

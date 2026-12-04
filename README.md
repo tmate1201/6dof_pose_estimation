@@ -20,9 +20,17 @@ The full 6-DoF pose (rotation and position) of a Rubik's cube is estimated from 
 7. **Cube fit:** initial rotation = nearest rotation to the face normals; **Levenberg–Marquardt** with Huber weights fits an ideal 57 mm cube to all points (point-to-face distance), alternating with re-assignment of the points to the faces. With two visible faces the center is kept fixed along the unseen axis.
 8. **Face identification:** a cube fits its box in 24 ways. The visible stickers are projected into the image, their median IR brightness is compared with the expected brightness class (W/Y bright, R/O medium, G/B dark) of every orientation by a **per-face normalized correlation**, and the best one gives $\mathbf{R} = \mathbf{R}_0\mathbf{G}^*$. A result is valid only if it beats the runner-up by 0.2.
 
-| Input pair | Stereo matches | Fitted faces and pose |
-|:---:|:---:|:---:|
-| [![](media/stereo_pair_rubiks_test.png)](media/stereo_pair_rubiks_test.png) | [![](media/rubik_matches.png)](media/rubik_matches.png) | [![](media/rubik_pose.png)](media/rubik_pose.png) |
+**Input pair**
+
+[![Input stereo pair](media/stereo_pair_rubiks_test.png)](media/stereo_pair_rubiks_test.png)
+
+**Stereo matches**
+
+[![Stereo matches](media/step2_matches.png)](media/step2_matches.png)
+
+**Fitted faces and pose**
+
+[![Fitted faces and pose](media/rubik_pose.png)](media/rubik_pose.png)
 
 ## Results
 
