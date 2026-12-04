@@ -18,17 +18,25 @@ namespace pe {
         const int ry = kh / 2, rx = kw / 2;
         const int H = img.rows, W = img.cols;
 
-        // extend the image by mirroring the border (np.pad(img, ..., mode="reflect"))
+        // extend the image by mirroring the border
         cv::Mat pad;
         cv::copyMakeBorder(img, pad, ry, ry, rx, rx, cv::BORDER_REFLECT_101);
 
-        // same trick as in Python: loop over the few kernel cells, and add a shifted
-        // copy of the whole image each time (out += k[i, j] * pad[i:i+H, j:j+W])
         cv::Mat out = cv::Mat::zeros(H, W, CV_64F);
-        for (int i = 0; i < kh; ++i)
-            for (int j = 0; j < kw; ++j)
-                out += kernel.at<double>(i, j) * pad(cv::Rect(j, i, W, H));
-        return out;
+
+        for (int i = ry; i < pad.rows - ry; i++) {
+            for (int j = rx; j < pad.cols - rx; j++) {
+
+                double sum = 0;
+
+                for (int k = i - ry; k <= i + ry; k++)
+                    for (int l = j - rx; l <= j + rx; l++) {
+                        sum += pad.at<double>(k, l) * kernel.at<double>(k + ry - i, l + rx - j);
+                    }
+                out.at<double>(i - ry, j - rx) = sum;
+            }
+        }
+        return out; 
     }
 
     cv::Mat maxFilter(const cv::Mat& img, int size) {
@@ -39,8 +47,8 @@ namespace pe {
         cv::Mat out = pad(cv::Rect(0, 0, W, H)).clone();
         for (int i = 0; i < size; ++i)
             for (int j = 0; j < size; ++j)
-                out = cv::max(out, pad(cv::Rect(j, i, W, H)));   // element-wise maximum
+                out = cv::max(out, pad(cv::Rect(j, i, W, H)));
         return out;
     }
 
-}  // namespace pe
+}

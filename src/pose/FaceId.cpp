@@ -1,5 +1,5 @@
 #include "FaceId.hpp"
-#include "CubePose.hpp"   // col()
+#include "CubePose.hpp"
 
 namespace pe {
 
@@ -95,7 +95,8 @@ namespace pe {
         std::vector<uchar> values;
 
         cv::Mat gray = image;                                             // the pixels are read as 8-bit below
-        if (image.depth() != CV_8U) image.convertTo(gray, CV_8U);
+        if (image.depth() != CV_8U)
+            image.convertTo(gray, CV_8U);
 
         for (size_t v = 0; v < slots.size(); ++v) {
             const cv::Vec3d& p = slots[v].p;
@@ -113,7 +114,8 @@ namespace pe {
             // 3) collect the pixels of the (2r+1)x(2r+1) window, clipped to the image
             const int u0 = std::max(u - r, 0), u1 = std::min(u + r, gray.cols - 1);
             const int v0 = std::max(w - r, 0), v1 = std::min(w + r, gray.rows - 1);
-            if (u0 > u1 || v0 > v1) continue;                             // completely outside
+            if (u0 > u1 || v0 > v1)
+                continue;                             // completely outside
 
             values.clear();
             for (int y = v0; y <= v1; ++y) {
@@ -129,32 +131,47 @@ namespace pe {
         return b;
     }
 
-    // ---------------------------------------------------------------- Step 6: scoring
+    //scoring
 
     int irClass(char colour) {
         switch (colour) {
-            case 'W': case 'Y': return 2;   // bright in IR
-            case 'R': case 'O': return 1;   // medium
-            default:            return 0;   // 'G', 'B': dark
+            case 'W':
+            case 'Y':
+                return 2;   // bright in IR
+            case 'R':
+            case 'O':
+                return 1;   // medium
+            default: 
+                return 0;   // 'G', 'B': dark
         }
     }
 
-    // z = (b - mean_face) / std_face, face by face. Each face is lit differently, so only
-    // "brighter or darker than the rest of its own face" can be compared.
+    // z = (b - mean_face) / std_face, face by face. faces are lit differently, so only
+    // brighter or darker than the rest of its own face can be compared.
     std::vector<double> zScorePerFace(const std::vector<double>& b, const std::vector<Slot>& slots) {
         std::vector<double> z(b.size(), std::numeric_limits<double>::quiet_NaN());
         for (int f = 0; f < 6; ++f) {
             double sum = 0.0, sq = 0.0;
             int n = 0;
             for (size_t v = 0; v < b.size(); ++v)
-                if (slots[v].face == f && !std::isnan(b[v])) { sum += b[v]; ++n; }
-            if (n == 0) continue;
+                if (slots[v].face == f && !std::isnan(b[v])) { 
+                    sum += b[v];
+                    ++n;
+                }
+            if (n == 0)
+                continue;
+
             const double mean = sum / n;
+
             for (size_t v = 0; v < b.size(); ++v)
-                if (slots[v].face == f && !std::isnan(b[v])) sq += (b[v] - mean) * (b[v] - mean);
+                if (slots[v].face == f && !std::isnan(b[v]))
+                    sq += (b[v] - mean) * (b[v] - mean);
+
             const double spread = std::sqrt(sq / n) + 1e-6;                // +1e-6: a perfectly flat face gives z = 0
+
             for (size_t v = 0; v < b.size(); ++v)
-                if (slots[v].face == f && !std::isnan(b[v])) z[v] = (b[v] - mean) / spread;
+                if (slots[v].face == f && !std::isnan(b[v]))
+                    z[v] = (b[v] - mean) / spread;
         }
         return z;
     }
@@ -173,8 +190,12 @@ namespace pe {
             double sum = 0.0;
             int n = 0;
             for (size_t v = 0; v < z.size(); ++v)
-                if (slots[v].face == f && !std::isnan(z[v])) { sum += e[v]; ++n; }
-            if (n == 0) continue;
+                if (slots[v].face == f && !std::isnan(z[v])) {
+                    sum += e[v];
+                    ++n;
+                }
+            if (n == 0)
+                continue;
             for (size_t v = 0; v < z.size(); ++v)
                 if (slots[v].face == f) e[v] -= sum / n;
         }
@@ -191,8 +212,7 @@ namespace pe {
         return ze / std::sqrt(zz * ee);
     }
 
-    // ---------------------------------------------------------------- Steps 7 + 8
-
+    // Run the whole face id
     Orientation identifyFaces(const cv::Mat& gray, const CubePose& pose, int nFaces, const CubeModel& model,
                               const std::vector<cv::Matx33d>& rots, const std::vector<std::vector<int>>& perm,
                               const CameraParams& cam, const FaceIdParams& p,
@@ -200,10 +220,10 @@ namespace pe {
         Orientation out;
         if (!pose.valid || rots.empty()) return out;
 
-        cv::Mat gray8 = gray;                                             // convert once, not for every shift
+        cv::Mat gray8 = gray;                                    
         if (gray.depth() != CV_8U) gray.convertTo(gray8, CV_8U);
 
-        // Step 8: cube centres to try, in order along the unseen axis. With 2 faces, column 2 of A
+        // cube centres to try, in order along the unseen axis. With 2 faces, column 2 of A
         // has no seen face, so the centre is shifted along it. With 3 faces: only the step-6 centre.
         std::vector<cv::Vec3d> centres{ pose.t };
         if (nFaces == 2) {
@@ -213,7 +233,6 @@ namespace pe {
                 centres.push_back(pose.t + d * a);
         }
 
-        // Steps 4-6 for every centre
         struct Trial { std::vector<double> scores; int g = -1; int measured = 0; };
         std::vector<Trial> trials(centres.size());
         int iBest = -1;
@@ -221,7 +240,7 @@ namespace pe {
             CubePose shifted = pose;
             shifted.t = centres[i];
 
-            // Steps 4 + 5: visible slots and their brightness (the same for all 24 rotations)
+            // visible slots and their brightness
             std::vector<int> index;
             const std::vector<Slot> slots = visibleSlots(model.centres, shifted, model.edge, p.minCos, index);
             const std::vector<double> b = sampleBrightness(gray8, slots, cam, p.windowFrac);
@@ -230,7 +249,7 @@ namespace pe {
             for (double x : z) if (!std::isnan(x)) ++tr.measured;
             if (tr.measured < 6) continue;                                // too few stickers to decide, g stays -1
 
-            // Step 6: score every rotation
+            // score every rotation
             tr.scores.resize(rots.size());
             for (size_t g = 0; g < rots.size(); ++g)
                 tr.scores[g] = scoreHypothesis(z, slots, index, perm[g], model.colours);
@@ -239,7 +258,7 @@ namespace pe {
         }
         if (iBest < 0) return out;
 
-        // Step 8: the score is flat while the sampling windows stay inside the stickers, so the
+        // the score is flat while the sampling windows stay inside the stickers, so the
         // maximum is only known to within a few mm. Take the middle of that plateau: the neighbouring
         // centres with the same rotation and a score within plateauTol of the best.
         const int g = trials[iBest].g;
@@ -253,7 +272,7 @@ namespace pe {
         const int iMid = (lo + hi) / 2;
         const Trial& tr = trials[iMid];
 
-        // Step 7: the chosen rotation and how clearly it wins
+        // the chosen rotation and how clearly it wins
         double second = -1.0;
         for (size_t h = 0; h < tr.scores.size(); ++h)
             if (static_cast<int>(h) != g) second = std::max(second, tr.scores[h]);

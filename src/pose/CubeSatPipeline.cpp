@@ -481,7 +481,7 @@ namespace pe {
 
         // ---- step 3: 3D points; the nearest cluster is the satellite. The plates give few and sparse
         //      points, so every point within regionRadius of the cluster centre is kept.
-        const std::vector<cv::Point3d> cluster = dbScan(in.matches, cam, p.dbEps, p.dbMinPts);
+        const std::vector<cv::Point3d> cluster = dbScan(in.matches, cam, cfg.dbscan);
         in.clusterSize = static_cast<int>(cluster.size());
         if (cluster.empty()) {
             none.message = "no cluster found";

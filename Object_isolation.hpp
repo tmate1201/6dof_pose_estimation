@@ -6,5 +6,6 @@
 #include "src/config/Config.hpp"
 
 namespace pe {
-	std::vector<cv::Point3d> dbScan(const std::vector<pe::StereoMatch>& matches, CameraParams& cam, double eps, int minPts);
+	std::vector<int> rangeQuery(std::vector<cv::Point3d>& points, int index, double eps);
+	std::vector<cv::Point3d> dbScan(const std::vector<pe::StereoMatch>& matches, CameraParams& cam, DbScanParams& dbscan);
 }

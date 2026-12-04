@@ -27,7 +27,6 @@ namespace pe {
 
     std::vector<int> reassign(const std::vector<cv::Point3d>& pts, const CubePose& pose, int nFaces, const PoseParams& p);
 
-    // the whole of step 6
-    // labelsOut (optional): final face of every point after re-association (-1 = none)
+
     CubePose estimatePose(const std::vector<cv::Point3d>& pts, std::vector<Plane> faces, const PoseParams& p, std::vector<int>* labelsOut = nullptr);
 }

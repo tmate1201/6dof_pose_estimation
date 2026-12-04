@@ -12,7 +12,7 @@ Gradients sobelGradients(const cv::Mat& gray) {
 
 StructureTensor structureTensor(const Gradients& g, int window) {
     const cv::Mat ones = cv::Mat::ones(window, window, CV_64F);   // box window -> window sum
-    return {filter2d(g.Ix.mul(g.Ix), ones),     // .mul = element-wise product (NumPy Ix * Ix)
+    return {filter2d(g.Ix.mul(g.Ix), ones),     
             filter2d(g.Iy.mul(g.Iy), ones),
             filter2d(g.Ix.mul(g.Iy), ones)};
 }
@@ -29,7 +29,6 @@ cv::Mat minEigenvalue(const StructureTensor& m) {
             const double tr = a[x] + c[x];
             const double disc = tr * tr - 4.0 * (a[x] * c[x] - b[x] * b[x]);
             // rounding can make disc slightly negative on flat areas -> score 0
-            // (the Python version gets NaN there and nan_to_num turns it into 0)
             o[x] = disc < 0.0 ? 0.0 : (tr - std::sqrt(disc)) / 2.0;
         }
     }

@@ -41,10 +41,6 @@ namespace {
     // Wall region for the score statistics (left image): x 300..999, y 100..339
     const cv::Rect kWall(300, 100, 700, 240);
 
-    // DBSCAN parameters used in main()
-    const double kDbEps = 35.0;   // mm
-    const int kDbMinPts = 4;
-
     // Name of a visible cube face from its normal (left camera frame: X right, Y down, Z forward)
     const char* faceName(const cv::Point3d& n) {
         if (n.y < -0.5) return "top";
@@ -513,7 +509,7 @@ int writeStereoCorrespondenceReport(const std::string& dataDir, const std::strin
     std::vector<cv::Point> facePx;
     std::vector<std::string> faceOf;
     {
-        const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+        const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
         const std::vector<Plane> faces = fitFaces(cube, cfg.planes);
         for (const Plane& f : faces)
             for (int i : f.indices) { facePx.push_back(project(cube[i], cfg.camera)); faceOf.push_back(faceName(f.normal)); }
@@ -553,7 +549,7 @@ int writeStereoCorrespondenceReport(const std::string& dataDir, const std::strin
     for (const Example& e : kExamples) o << " (" << e.x << ", " << e.y << ") " << faceAt(e.x, e.y) << ";";
     o << "\n";
     {   // accepted matches that DBSCAN removes later, and the disparity range of the kept cube points
-        const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+        const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
         double lo = 1e18, hi = -1e18;
         o << "Accepted matches removed later by DBSCAN:\n";
         for (const StereoMatch& m : ms) {
@@ -658,7 +654,7 @@ int writeTriangulationReport(const std::string& dataDir, const std::string& outD
     // ---- Step 3: triangulation of every match, then DBSCAN as in main()
     std::vector<cv::Point3d> pts;
     for (const StereoMatch& m : ms) pts.push_back(triangulate(m, cam));
-    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
     auto inCube = [&](const cv::Point3d& P) {
         for (const cv::Point3d& Q : cube) if (cv::norm(P - Q) < 1e-9) return true;
         return false;
@@ -700,7 +696,7 @@ int writeTriangulationReport(const std::string& dataDir, const std::string& outD
     o << "Triangulation report values (" << kLeftFile << " / " << kRightFile << ")\n"
       << "Camera (Config.hpp): fx = " << cam.fx << " px, fy = " << cam.fy << " px, cx = " << cam.cx
       << " px, cy = " << cam.cy << " px, baseline = " << cam.baseline << " mm\n"
-      << "DBSCAN: eps = " << kDbEps << " mm, minPts = " << kDbMinPts << "\n\n"
+      << "DBSCAN: eps = " << cfg.dbscan.minDist << " mm, minPts = " << cfg.dbscan.minPts << "\n\n"
       << "Triangulated points: " << pts.size() << "\n"
       << "  kept by DBSCAN (cube): " << cube.size() << ", Z = " << fmt(zc0, 4) << " .. " << fmt(zc1, 4) << " mm\n"
       << "  removed by DBSCAN:     " << nRemoved << ", Z = " << fmt(zw0, 4) << " .. " << fmt(zw1, 4) << " mm\n"
@@ -760,7 +756,7 @@ int writePlaneFittingReport(const std::string& dataDir, const std::string& outDi
     // ---- Steps 1-4 as in main()
     const std::vector<Corner> corners = detectCorners(left, cfg.corners, cfg.stereo.half + 1);
     const std::vector<StereoMatch> ms = matchCorners(left, right, corners, cfg.stereo);
-    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
     const std::vector<Plane> faces = fitFaces(cube, pp);
 
     // ---- figure: cube points coloured by face + normals
@@ -815,7 +811,7 @@ int writePlaneFittingReport(const std::string& dataDir, const std::string& outDi
 
     // ---- sensitivity: focal length and RANSAC settings
     auto anglesFor = [&](const CameraParams& c, const PlaneParams& p) {
-        const std::vector<Plane> fs = fitFaces(dbScan(ms, const_cast<CameraParams&>(c), kDbEps, kDbMinPts), p);
+        const std::vector<Plane> fs = fitFaces(dbScan(ms, const_cast<CameraParams&>(c), cfg.dbscan), p);
         std::ostringstream a;
         a << std::fixed << std::setprecision(1) << fs.size() << " faces, points";
         for (const Plane& f : fs) a << " " << f.indices.size();
@@ -915,7 +911,7 @@ int writePoseEstimationReport(const std::string& dataDir, const std::string& out
     // ---- Steps 1-5 as in main()
     const std::vector<Corner> corners = detectCorners(left, cfg.corners, cfg.stereo.half + 1);
     const std::vector<StereoMatch> ms = matchCorners(left, right, corners, cfg.stereo);
-    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
     std::vector<Plane> faces = fitFaces(cube, cfg.planes);
 
     // ---- Step 6, piece by piece for the "before" numbers, then the whole step
@@ -1204,7 +1200,7 @@ int writePoseSequenceReport(const std::string& dataDir, const std::string& outDi
 
         const std::vector<Corner> corners = detectCorners(left, cfg.corners, cfg.stereo.half + 1);
         const std::vector<StereoMatch> ms = matchCorners(left, right, corners, cfg.stereo);
-        const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+        const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
         std::vector<Plane> faces = fitFaces(cube, cfg.planes);
 
         o << "[" << num << "] " << corners.size() << " corners, " << ms.size() << " matches, " << cube.size()
@@ -1324,7 +1320,7 @@ int writeFaceIdReport(const std::string& dataDir, const std::string& outDir) {
     // ---- Steps 1-6 as in main()
     const std::vector<Corner> corners = detectCorners(left, cfg.corners, cfg.stereo.half + 1);
     const std::vector<StereoMatch> ms = matchCorners(left, right, corners, cfg.stereo);
-    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, kDbEps, kDbMinPts);
+    const std::vector<cv::Point3d> cube = dbScan(ms, cfg.camera, cfg.dbscan);
     std::vector<Plane> faces = fitFaces(cube, cfg.planes);
     faceLabels(cube, faces);                                             // same face order as the columns of A
     std::vector<int> labels;

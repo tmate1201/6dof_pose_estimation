@@ -16,6 +16,7 @@
 
 #include "src/report/ReportFigures.hpp"
 #include "src/config/Config.hpp"
+#include "src/features/Filters.hpp"
 #include "src/features/ShiTomasi.hpp"
 #include "src/features/Harris.hpp"
 #include "src/stereo/StereoMatcher.hpp"
@@ -34,7 +35,7 @@ namespace {
         return img;
     }
 
-    // |img| scaled so the 99.5th percentile becomes 255 (Python: norm_image)
+    // |img| scaled so the 99.5th percentile becomes 255
     cv::Mat normImage(const cv::Mat& img) {
         cv::Mat a = cv::abs(img);
         std::vector<double> v(a.begin<double>(), a.end<double>());
@@ -135,13 +136,13 @@ namespace {
 
 int main(int argc, char** argv) {
     try {
-        pe::report::writePoseSequenceReport("data", "results/report", 31, 35);
+        /*pe::report::writePoseSequenceReport("data", "results/report", 31, 35);
         pe::report::writeFeatureDetectionReport("data", "results/report");
         pe::report::writeStereoCorrespondenceReport("data", "results/report");
         pe::report::writeTriangulationReport("data", "results/report");
         pe::report::writePlaneFittingReport("data", "results/report");
         pe::report::writePoseEstimationReport("data", "results/report");
-        pe::report::writeFaceIdReport("data", "results/report");
+        pe::report::writeFaceIdReport("data", "results/report");*/
 
         //CubeSat: steps 1-9 for data/left_NNN.png + right_NNN.png, NNN = 7..11 (see src/pose/CubeSatPipeline.hpp).
         //Needs data/DTU_CubeSat.STL; writes results/cubesat/left_NNN_pose.png + .json and cubesat_summary.txt
@@ -170,53 +171,58 @@ int main(int argc, char** argv) {
         std::cout << "Step 1: " << corners.size() << " corners\n";
         const cv::Mat scoreImg = normImage(score);
         const cv::Mat cornerImg = drawCorners(left, corners);
+
+        /*cv::imshow("score", scoreImg);
+        cv::imshow("corner", cornerImg);
+        cv::waitKey();*/
+
         cv::imwrite(outDir + "/step1_score.png", scoreImg);
         cv::imwrite(outDir + "/step1_corners.png", cornerImg);
 
-        // ---- Step 2: stereo matching ----
-        pe::MatchStats st;
-        const auto matches = pe::matchCorners(left, right, corners, cfg.stereo, &st);
+        //// ---- Step 2: stereo matching ----
+        //pe::MatchStats st;
+        //const auto matches = pe::matchCorners(left, right, corners, cfg.stereo, &st);
 
-        std::cout << "Step 2: " << st.matched << " of " << st.corners << " corners matched\n"
-                  << "  rejected: " << st.noPeak << " no valid peak, " << st.lowScore << " low ZNCC, "
-                  << st.ambiguous << " ambiguous, " << st.failedLR << " failed left-right check\n";
-        const cv::Mat matchImg = drawMatches(left, right, matches, cfg.stereo);
-        //saveMatchesCsv(outDir + "/matches.csv", matches);
-        cv::imwrite(outDir + "/step2_matches.png", matchImg);
+        //std::cout << "Step 2: " << st.matched << " of " << st.corners << " corners matched\n"
+        //          << "  rejected: " << st.noPeak << " no valid peak, " << st.lowScore << " low ZNCC, "
+        //          << st.ambiguous << " ambiguous, " << st.failedLR << " failed left-right check\n";
+        //const cv::Mat matchImg = drawMatches(left, right, matches, cfg.stereo);
+        ////saveMatchesCsv(outDir + "/matches.csv", matches);
+        //cv::imwrite(outDir + "/step2_matches.png", matchImg);
 
-        // ---- Step 3 onwards: triangulation, cube segmentation, planes, pose ----
-        // (next modules: src/reconstruction, src/geometry, ...)
-        std::vector<cv::Point3d> cluster = pe::dbScan(matches, cfg.camera, 25, 4);
-        std::vector<pe::Plane> faces = pe::fitFaces(cluster, cfg.planes);
+        //// ---- Step 3 onwards: triangulation, cube segmentation, planes, pose ----
+        //// (next modules: src/reconstruction, src/geometry, ...)
+        //std::vector<cv::Point3d> cluster = pe::dbScan(matches, cfg.camera, cfg.dbscan);
+        //std::vector<pe::Plane> faces = pe::fitFaces(cluster, cfg.planes);
 
-        std::cout << "FACES: " << faces.size() << std::endl;
+        //std::cout << "FACES: " << faces.size() << std::endl;
 
-        showFaces(left, faces, cluster, cfg.camera);
+        //showFaces(left, faces, cluster, cfg.camera);
 
-        // ---- Step 6: cube pose (initial guess from the normals, LM on point-to-face distances) ----
-        std::vector<int> poseLabels;
-        const pe::CubePose pose = pe::estimatePose(cluster, faces, cfg.pose, &poseLabels);
+        //// ---- Step 6: cube pose (initial guess from the normals, LM on point-to-face distances) ----
+        //std::vector<int> poseLabels;
+        //const pe::CubePose pose = pe::estimatePose(cluster, faces, cfg.pose, &poseLabels);
 
-        if (pose.valid) {
-            int perFace[3] = {0, 0, 0};
-            for (int l : poseLabels) if (l >= 0) ++perFace[l];
-            std::cout << "Step 6: centre t = (" << pose.t[0] << ", " << pose.t[1] << ", " << pose.t[2] << ") mm\n"
-                      << "  axes A (columns) =\n" << pose.A << "\n"
-                      << "  RMS " << pose.rms << " mm, " << pose.inliers << "/" << pose.points
-                      << " points within " << cfg.pose.inlierTol << " mm, points per face "
-                      << perFace[0] << "/" << perFace[1] << "/" << perFace[2] << "\n";
-        } else {
-            std::cout << "Step 6: fewer than 2 faces, no pose\n";
-        }
+        //if (pose.valid) {
+        //    int perFace[3] = {0, 0, 0};
+        //    for (int l : poseLabels) if (l >= 0) ++perFace[l];
+        //    std::cout << "Step 6: centre t = (" << pose.t[0] << ", " << pose.t[1] << ", " << pose.t[2] << ") mm\n"
+        //              << "  axes A (columns) =\n" << pose.A << "\n"
+        //              << "  RMS " << pose.rms << " mm, " << pose.inliers << "/" << pose.points
+        //              << " points within " << cfg.pose.inlierTol << " mm, points per face "
+        //              << perFace[0] << "/" << perFace[1] << "/" << perFace[2] << "\n";
+        //} else {
+        //    std::cout << "Step 6: fewer than 2 faces, no pose\n";
+        //}
 
-        std::cout << "Results written to " << outDir << "/\n";
-        if (show) {
-            cv::imshow("Step 1 - score", scoreImg);
-            cv::imshow("Step 1 - corners", cornerImg);
-            cv::imshow("Step 2 - matches", matchImg);
-            cv::waitKey(0);   // any key closes the windows
-        }
-        return 0;
+        //std::cout << "Results written to " << outDir << "/\n";
+        //if (show) {
+        //    cv::imshow("Step 1 - score", scoreImg);
+        //    cv::imshow("Step 1 - corners", cornerImg);
+        //    cv::imshow("Step 2 - matches", matchImg);
+        //    cv::waitKey(0);   // any key closes the windows
+        //}
+        //return 0;
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
         return 1;
